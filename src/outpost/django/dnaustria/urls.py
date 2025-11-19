@@ -1,9 +1,9 @@
-from django.conf.urls import url
+from django.urls import path
 
 from . import views
 
 app_name = "dnaustria"
 
 urlpatterns = [
-    url("$", views.DataView.as_view(), name="data"),
+    path("", views.DataView.as_view(), name="data"),
 ]
