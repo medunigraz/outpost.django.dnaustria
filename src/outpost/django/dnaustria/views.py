@@ -18,7 +18,6 @@ class DataView(JSONResponseMixin, View):
         events = Event.objects.filter(
             categories=Category.objects.get(pk=269), start__gte=timezone.now()
         )
-        # context_dict = dict(events=list())
         context_dict = dict(events=list())
 
         for event in events:
@@ -28,13 +27,20 @@ class DataView(JSONResponseMixin, View):
             group_id = hashlib.sha256()
             group_id.update(event.title.encode("utf-8") + description.encode("utf-8"))
 
+            urls = (
+                url_normalize(event.link),
+                url_normalize(event.url()),
+            )
             context_dict.get("events").append(
                 {
                     "event_title": event.title,
                     "event_description": wrap(
                         description, settings.DNAUSTRIA_DESCRIPTION_LENGTH
                     )[0],
-                    "event_link": url_normalize(event.link),
+                    "event_link": next(
+                        (u for u in urls if u is not None),
+                        settings.DNAUSTRIA_EVENT_FALLBACK_LINK,
+                    ),
                     "event_target_audience": settings.DNAUSTRIA_EVENT_TARGET_AUDIENCE,
                     "event_topics": settings.DNAUSTRIA_EVENT_TOPICS,
                     "event_start": event.start.isoformat(),
